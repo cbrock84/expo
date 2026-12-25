@@ -40,3 +40,13 @@ test('finds visible text when an earlier match is hidden', () => {
   assert.match(stdout, /^ok {4}menu/m);
   assert.equal(status, 0);
 });
+
+test('fails a page with a malformed URL and still reports the others', () => {
+  const { status, stdout } = open({
+    malformed: '<h1>Hello</h1><img src="100%.png">',
+    good: '<h1>Hello</h1>',
+  });
+  assert.match(stdout, /^FAIL {2}malformed/m);
+  assert.match(stdout, /^ok {4}good/m);
+  assert.equal(status, 1);
+});

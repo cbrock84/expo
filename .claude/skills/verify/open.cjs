@@ -33,7 +33,13 @@ function serve(dir) {
   const index = path.join(root, 'index.html');
   if (!fs.existsSync(index)) throw new Error(`${index} does not exist; build it first`);
   const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    let file;
+    try {
+      file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    } catch {
+      res.writeHead(400).end(); // malformed URL, such as a stray "%"
+      return;
+    }
     if (!file.startsWith(root)) file = index;
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) {
