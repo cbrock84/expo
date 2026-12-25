@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm turbo build --concurrency=3      # every package; about 4 min the first time, then cached
 ```
 
-`--ignore-scripts` skips the full build and the git hook that `prepare` would add. For one app, use `pnpm turbo build --filter native-component-list...`. The root `CLAUDE.md` covers `et check-packages` for a package you changed.
+`--ignore-scripts` skips the full build and the git hook that `prepare` would add. For one app, use `pnpm turbo build --filter native-component-list...`. `.claude/CLAUDE.md` covers `et check-packages` for a package you changed.
 
 The app bundles each package's `build/` output, not its `src/`. After you edit a package, run the build again before you launch the app. Otherwise the app runs the old code and the check still passes.
 
