@@ -16,6 +16,8 @@ pnpm turbo build --concurrency=3      # every package; about 4 min the first tim
 
 `--ignore-scripts` skips the full build and the git hook that `prepare` would add. For one app, use `pnpm turbo build --filter native-component-list...`. The root `CLAUDE.md` covers `et check-packages` for a package you changed.
 
+The app bundles each package's `build/` output, not its `src/`. After you edit a package, run the build again before you launch the app. Otherwise the app runs the old code and the check still passes.
+
 ## Launch the Native Component List app
 
 ```bash
@@ -23,7 +25,7 @@ pnpm turbo build --concurrency=3      # every package; about 4 min the first tim
 node .claude/skills/verify/open.cjs /tmp/expo-shots "ncl=/tmp/ncl-web::APIs in Expo SDK"
 ```
 
-For live reload, run `pnpm web` in `apps/native-component-list`.
+For live reload of app code, run `pnpm web` in `apps/native-component-list`. An edit to a package shows up after you rebuild it.
 
 ## Launch the docs site
 
