@@ -40,7 +40,7 @@ function serve(dir) {
       res.writeHead(400).end(); // malformed URL, such as a stray "%"
       return;
     }
-    if (!file.startsWith(root)) file = index;
+    if (file !== root && !file.startsWith(root + path.sep)) file = index;
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) {
       if (path.extname(file)) { res.writeHead(404).end(); return; }
@@ -56,8 +56,10 @@ async function open(browser, target) {
   const cut = target.indexOf('=');
   const name = target.slice(0, cut);
   const [where, text] = target.slice(cut + 1).split('::');
+  const shot = path.join(outDir, `${name}.png`);
   const errors = [];
   let page;
+  fs.rmSync(shot, { force: true }); // a picture from an earlier run must not pass for this one
   try {
     let url = where;
     if (!/^https?:/.test(where)) {
@@ -74,7 +76,7 @@ async function open(browser, target) {
     errors.push(e.message.split('\n')[0]);
   }
   // A page that froze after it painted only shows up here: it can't be captured.
-  if (page) await page.screenshot({ path: path.join(outDir, `${name}.png`) }).catch((e) => errors.push(e.message.split('\n')[0]));
+  if (page) await page.screenshot({ path: shot }).catch((e) => errors.push(`no screenshot: ${e.message.split('\n')[0]}`));
   console.log(errors.length ? `FAIL  ${name}\n      ${[...new Set(errors)].slice(0, 5).join('\n      ')}` : `ok    ${name}`);
   return errors.length === 0;
 }

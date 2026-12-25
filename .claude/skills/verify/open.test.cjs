@@ -11,34 +11,46 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 // Serves each page body from its own folder and expects open.cjs to find "Hello" on it.
+// `pictures` says which screenshots are there afterwards: "old" is one left by an earlier run.
 function open(pages) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-test-'));
+  const shots = path.join(dir, 'shots');
   try {
+    fs.mkdirSync(shots);
+    fs.mkdirSync(path.join(dir, 'site-private'));
+    fs.writeFileSync(path.join(dir, 'site-private', 'note.txt'), 'NOTFORYOU');
     const targets = Object.entries(pages).map(([name, body]) => {
       fs.mkdirSync(path.join(dir, name));
       fs.writeFileSync(path.join(dir, name, 'index.html'), `<!doctype html>${body}`);
+      fs.writeFileSync(path.join(shots, `${name}.png`), 'old');
       return `${name}=${path.join(dir, name)}::Hello`;
     });
     const script = path.join(__dirname, 'open.cjs');
-    return spawnSync(process.execPath, [script, path.join(dir, 'shots'), ...targets], {
-      encoding: 'utf8',
-    });
+    const run = spawnSync(process.execPath, [script, shots, ...targets], { encoding: 'utf8' });
+    const pictures = {};
+    for (const file of fs.readdirSync(shots)) {
+      const old = fs.readFileSync(path.join(shots, file), 'latin1') === 'old';
+      pictures[path.basename(file, '.png')] = old ? 'old' : 'new';
+    }
+    return { status: run.status, stdout: run.stdout, pictures };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
-test('fails a page that freezes after it paints', () => {
+test('fails a page that freezes after it paints, and leaves no old picture of it', () => {
   const freeze = '<script>setTimeout(() => { for (;;); }, 1500);</script>';
-  const { status, stdout } = open({ frozen: `<h1>Hello</h1>${freeze}` });
+  const { status, stdout, pictures } = open({ frozen: `<h1>Hello</h1>${freeze}` });
   assert.match(stdout, /^FAIL {2}frozen/m);
   assert.equal(status, 1);
+  assert.deepEqual(pictures, {});
 });
 
 test('finds visible text when an earlier match is hidden', () => {
-  const { status, stdout } = open({ menu: '<p hidden>Hello</p><h1>Hello</h1>' });
+  const { status, stdout, pictures } = open({ menu: '<p hidden>Hello</p><h1>Hello</h1>' });
   assert.match(stdout, /^ok {4}menu/m);
   assert.equal(status, 0);
+  assert.deepEqual(pictures, { menu: 'new' });
 });
 
 test('fails a page with a malformed URL and still reports the others', () => {
@@ -49,4 +61,13 @@ test('fails a page with a malformed URL and still reports the others', () => {
   assert.match(stdout, /^FAIL {2}malformed/m);
   assert.match(stdout, /^ok {4}good/m);
   assert.equal(status, 1);
+});
+
+test('serves only files inside the folder, not a neighbor whose name starts the same', () => {
+  const ask = `<script>fetch('/..%2fsite-private/note.txt').then((r) => r.text()).then((t) => {
+    document.body.innerHTML = t.includes('NOTFOR' + 'YOU') ? '<h1>Leaked</h1>' : '<h1>Hello</h1>';
+  });</script>`;
+  const { status, stdout } = open({ site: `<body></body>${ask}` });
+  assert.match(stdout, /^ok {4}site/m);
+  assert.equal(status, 0);
 });
