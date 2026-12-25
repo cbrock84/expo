@@ -45,6 +45,8 @@ node .claude/skills/verify/open.cjs /tmp/expo-shots \
 
 The first request to each page compiles it and can take 10 seconds. `docs/AGENTS.md` lists the checks CI runs on docs.
 
+`/versions/latest/` shows a copy of the current SDK version's pages, made at install time. `pnpm dev` does not refresh it. To check a page you edited in `docs/pages/versions/`, open that folder's URL, such as `/versions/unversioned/sdk/haptics/`. For the current version, `pnpm copy-latest` (in `docs/`) also updates `latest`.
+
 `open.cjs` needs Playwright with Chromium (preinstalled in Claude cloud sessions). Look at the screenshots in `/tmp/expo-shots`.
 
 ## What this does not prove
