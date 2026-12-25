@@ -1,6 +1,6 @@
 /*
   Open pages in headless Chromium at phone size, screenshot each, and fail on an
-  uncaught error, a console error, or missing text.
+  uncaught error, a console error, missing text, or a failed screenshot.
 
     node open.cjs [--allow=<regex>] <outDir> <name>=<dir, file or URL>[::<text that must appear>] ...
 
@@ -67,7 +67,8 @@ async function open(browser, target) {
   } catch (e) {
     errors.push(e.message.split('\n')[0]);
   }
-  if (page) await page.screenshot({ path: path.join(outDir, `${name}.png`) }).catch(() => {});
+  // A page that froze after it painted only shows up here: it can't be captured.
+  if (page) await page.screenshot({ path: path.join(outDir, `${name}.png`) }).catch((e) => errors.push(e.message.split('\n')[0]));
   console.log(errors.length ? `FAIL  ${name}\n      ${[...new Set(errors)].slice(0, 5).join('\n      ')}` : `ok    ${name}`);
   return errors.length === 0;
 }
