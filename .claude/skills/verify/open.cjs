@@ -55,7 +55,8 @@ function serve(dir) {
 async function open(browser, target) {
   const cut = target.indexOf('=');
   const name = target.slice(0, cut);
-  const [where, text] = target.slice(cut + 1).split('::');
+  const [where, ...rest] = target.slice(cut + 1).split('::');
+  const text = rest.join('::'); // the text itself may contain "::"
   const shot = path.join(outDir, `${name}.png`);
   const errors = [];
   let page;
