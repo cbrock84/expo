@@ -22,8 +22,11 @@ The app bundles each package's `build/` output, not its `src/`. After you edit a
 
 ```bash
 (cd apps/native-component-list && npx expo export --platform web --output-dir /tmp/ncl-web)
-node .claude/skills/verify/open.cjs /tmp/expo-shots "ncl=/tmp/ncl-web::APIs in Expo SDK"
+node .claude/skills/verify/open.cjs --allow=ERR_TUNNEL_CONNECTION_FAILED /tmp/expo-shots \
+  "ncl=/tmp/ncl-web::APIs in Expo SDK"
 ```
+
+The app loads audio from `cdn.freesound.org`, and the docs home page loads images from `i3.ytimg.com`. `--allow=ERR_TUNNEL_CONNECTION_FAILED` keeps the check from failing when the session's network refuses those hosts. Local files never fail with that error.
 
 For live reload of app code, run `pnpm web` in `apps/native-component-list`. An edit to a package shows up after you rebuild it.
 
@@ -40,7 +43,7 @@ pnpm dev                              # http://localhost:3002, leave running
 Then, from the repo root:
 
 ```bash
-node .claude/skills/verify/open.cjs /tmp/expo-shots \
+node .claude/skills/verify/open.cjs --allow=ERR_TUNNEL_CONNECTION_FAILED /tmp/expo-shots \
   "docs-home=http://localhost:3002/" \
   "docs-haptics=http://localhost:3002/versions/latest/sdk/haptics/"
 ```
