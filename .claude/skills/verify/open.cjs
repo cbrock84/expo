@@ -62,7 +62,7 @@ async function open(browser, target) {
     page.on('pageerror', (e) => note(e.message));
     page.on('console', (m) => { if (m.type() === 'error') note(`console: ${m.text()}`); });
     await page.goto(url, { timeout: 60000 });
-    if (text) await page.getByText(text).first().waitFor({ timeout: 30000 });
+    if (text) await page.getByText(text).filter({ visible: true }).first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(3000);
   } catch (e) {
     errors.push(e.message.split('\n')[0]);

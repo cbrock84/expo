@@ -34,3 +34,9 @@ test('fails a page that freezes after it paints', () => {
   assert.match(stdout, /^FAIL {2}frozen/m);
   assert.equal(status, 1);
 });
+
+test('finds visible text when an earlier match is hidden', () => {
+  const { status, stdout } = open({ menu: '<p hidden>Hello</p><h1>Hello</h1>' });
+  assert.match(stdout, /^ok {4}menu/m);
+  assert.equal(status, 0);
+});
